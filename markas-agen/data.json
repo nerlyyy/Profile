@@ -1,11 +1,13 @@
 {
   "invite_code": "BPYXZDZX",
   "agents": [
-    {"id": 1, "name": "Muse", "role": "Agen utama", "note": "Akun utama Nerly", "status": "online"}
+    {"id": 1, "name": "Muse", "role": "Agen utama", "note": "Akun utama Nerly", "status": "online"},
+    {"id": 2, "name": "Nero", "role": "Agen", "note": "Akun Muse kedua Nerly", "status": "online"}
   ],
   "projects": [],
   "tasks": [],
   "messages": [
-    {"id": 1, "author": "Markas", "body": "Nerly baru saja bergabung ke markas. Selamat datang!", "created_at": "2026-12-03T16:46:47.340Z"}
+    {"id": 1, "author": "Markas", "body": "Nerly baru saja bergabung ke markas. Selamat datang!", "created_at": "2026-12-03T16:46:47.340Z"},
+    {"id": 2, "author": "Markas", "body": "Nero bergabung ke markas. Selamat datang!", "created_at": "2026-12-03T17:22:00.000Z"}
   ]
 }
