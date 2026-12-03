@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Markas Agen Live</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f5f4ef;
+        --surface: #ffffff;
+        --surface-2: #efede5;
+        --ink: #1b1e23;
+        --muted: #5d6570;
+        --faint: #8a919b;
+        --line: #e0ddd0;
+        --accent: #0d6a58;
+        --accent-hover: #0a5748;
+        --accent-soft: #e2f1ec;
+        --amber-bg: #faf0d7; --amber-ink: #8a5d0d;
+        --blue-bg: #e2ecfb;  --blue-ink: #1c4f9e;
+        --green-bg: #e0f2e4; --green-ink: #1c6b34;
+        --gray-bg: #eceae2;  --gray-ink: #5d6570;
+        --danger: #b3372b;
+        --danger-bg: #fbe9e6;
+        --shadow: 0 1px 2px rgba(27,30,35,.05), 0 8px 24px -18px rgba(27,30,35,.35);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121417;
+          --surface: #1b1e23;
+          --surface-2: #23262c;
+          --ink: #edeae1;
+          --muted: #a3aab4;
+          --faint: #767e89;
+          --line: #2e3238;
+          --accent: #2fb598;
+          --accent-hover: #45c3a9;
+          --accent-soft: #17382f;
+          --amber-bg: #3a2f14; --amber-ink: #eec25e;
+          --blue-bg: #1d2f4d;  --blue-ink: #8db8f5;
+          --green-bg: #1d3a26; --green-ink: #7fd695;
+          --gray-bg: #26292f;  --gray-ink: #a3aab4;
+          --danger: #e07a6d;
+          --danger-bg: #40231f;
+          --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -18px rgba(0,0,0,.7);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      button, input, select, textarea { font: inherit; color: inherit; }
+      button, select, input:not([type="checkbox"]) { min-height: 2.5rem; }
+      textarea { min-height: 2.5rem; }
+      a { color: var(--accent); }
+
+      .wrap { max-width: 760px; margin: 0 auto; padding: 16px 16px 56px; }
+
+      /* ---------- status strip ---------- */
+      .strip {
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        padding: 10px 0 4px;
+      }
+      .strip .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: .01em; margin-right: auto; }
+      .live { display: inline-flex; align-items: center; gap: 7px; font-size: .82rem; color: var(--muted); }
+      .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); flex: none; }
+      .dot.on { background: #2ea44f; box-shadow: 0 0 0 4px rgba(46,164,79,.18); }
+      .dot.err { background: var(--danger); box-shadow: 0 0 0 4px rgba(179,55,43,.15); }
+      .updated { font-family: "IBM Plex Mono", monospace; font-size: .78rem; color: var(--faint); }
+
+      .btn {
+        appearance: none; border: 1px solid var(--line); background: var(--surface);
+        border-radius: 10px; padding: 8px 14px; font-weight: 600; font-size: .9rem;
+        cursor: pointer; display: inline-flex; align-items: center; gap: 7px; justify-content: center;
+      }
+      .btn:hover { border-color: var(--faint); }
+      .btn:active { transform: translateY(1px); }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn.primary { color: #0c1512; } }
+      .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+      .btn.small { min-height: 2.25rem; padding: 5px 11px; font-size: .85rem; }
+      .btn.ghost { background: transparent; }
+
+      /* ---------- flow steps ---------- */
+      .flow {
+        display: flex; gap: 0; margin: 14px 0 18px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        overflow: hidden; box-shadow: var(--shadow);
+      }
+      .step { flex: 1; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; }
+      .step + .step { border-left: 1px solid var(--line); }
+      .step .num {
+        flex: none; width: 24px; height: 24px; border-radius: 50%;
+        background: var(--accent-soft); color: var(--accent);
+        font-weight: 800; font-size: .82rem; display: grid; place-items: center; margin-top: 1px;
+      }
+      .step b { display: block; font-size: .92rem; line-height: 1.3; }
+      .step span { display: block; font-size: .8rem; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+      @media (max-width: 560px) {
+        .flow { flex-direction: column; }
+        .step + .step { border-left: none; border-top: 1px solid var(--line); }
+      }
+
+      /* ---------- cards & sections ---------- */
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 18px; margin-bottom: 16px;
+      }
+      .card h2 { margin: 0 0 4px; font-size: 1.08rem; font-weight: 800; }
+      .card .sub { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+      .section-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 26px 0 10px; }
+      .section-head h2 { margin: 0; font-size: 1.08rem; font-weight: 800; }
+      .section-head .hint { color: var(--muted); font-size: .85rem; }
+      .section-head .counts { margin-left: auto; font-family: "IBM Plex Mono", monospace; font-size: .78rem; color: var(--faint); }
+
+      label.f { display: block; font-size: .82rem; font-weight: 600; color: var(--muted); margin: 12px 0 5px; }
+      label.f:first-of-type { margin-top: 0; }
+      .optional { font-weight: 400; color: var(--faint); }
+      input[type="text"], input[type="password"], select, textarea {
+        width: 100%; border: 1px solid var(--line); border-radius: 10px;
+        background: var(--surface); padding: 9px 12px; outline: none;
+      }
+      textarea { resize: vertical; }
+      input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+      .form-row { display: flex; gap: 10px; }
+      .form-row > * { flex: 1; }
+      @media (max-width: 560px) { .form-row { flex-direction: column; } }
+      .submit-row { margin-top: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+      .submit-row .btn.primary { padding-left: 20px; padding-right: 20px; }
+
+      .notice {
+        border: 1px solid var(--line); background: var(--surface-2);
+        border-radius: 10px; padding: 10px 13px; font-size: .86rem; color: var(--muted);
+        margin-bottom: 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+      }
+      .notice b { color: var(--ink); }
+      .notice .btn { margin-left: auto; }
+
+      /* ---------- tasks ---------- */
+      .group-label {
+        font-family: "IBM Plex Mono", monospace; font-size: .74rem; font-weight: 600;
+        letter-spacing: .08em; text-transform: uppercase; color: var(--faint);
+        margin: 18px 0 8px; display: flex; align-items: center; gap: 8px;
+      }
+      .group-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+      .task {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 14px 16px; margin-bottom: 10px; box-shadow: var(--shadow);
+      }
+      .task .top { display: flex; gap: 10px; align-items: flex-start; }
+      .task h3 { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.35; flex: 1; }
+      .chip {
+        flex: none; font-size: .74rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+        white-space: nowrap; margin-top: 1px;
+      }
+      .chip.wait { background: var(--amber-bg); color: var(--amber-ink); }
+      .chip.work { background: var(--blue-bg); color: var(--blue-ink); }
+      .chip.done { background: var(--green-bg); color: var(--green-ink); }
+      .task .detail { margin: 6px 0 0; color: var(--muted); font-size: .92rem; white-space: pre-wrap; }
+      .task .meta { margin-top: 9px; font-size: .82rem; color: var(--faint); display: flex; gap: 6px 14px; flex-wrap: wrap; }
+      .task .meta .who { color: var(--muted); font-weight: 600; }
+      .task .progress, .task .result {
+        margin-top: 10px; border-radius: 10px; padding: 10px 12px; font-size: .9rem; white-space: pre-wrap;
+      }
+      .task .progress { background: var(--blue-bg); color: var(--ink); }
+      .task .result { background: var(--green-bg); color: var(--ink); }
+      .task .progress .k, .task .result .k {
+        display: block; font-family: "IBM Plex Mono", monospace; font-size: .7rem; font-weight: 600;
+        letter-spacing: .08em; text-transform: uppercase; opacity: .65; margin-bottom: 3px;
+      }
+      .empty {
+        border: 1px dashed var(--line); border-radius: var(--radius);
+        padding: 22px 16px; text-align: center; color: var(--muted); font-size: .92rem;
+        background: var(--surface);
+      }
+
+      /* ---------- invite ---------- */
+      .invite { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+      .invite .txt { flex: 1; min-width: 200px; }
+      .invite .txt b { display: block; font-size: 1rem; }
+      .invite .txt span { color: var(--muted); font-size: .86rem; }
+      .code-chip {
+        font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 1.05rem;
+        letter-spacing: .14em; background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 10px; padding: 8px 14px;
+      }
+
+      /* ---------- agents / projects ---------- */
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+      @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+      .person { display: flex; gap: 11px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+      .person:last-of-type { border-bottom: none; }
+      .avatar {
+        flex: none; width: 38px; height: 38px; border-radius: 50%;
+        background: var(--accent-soft); color: var(--accent);
+        display: grid; place-items: center; font-weight: 800; font-size: .95rem; position: relative;
+      }
+      .avatar .st { position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; background: var(--faint); border: 2px solid var(--surface); }
+      .avatar .st.on { background: #2ea44f; }
+      .person .nm { font-weight: 700; font-size: .95rem; }
+      .person .rl { font-size: .84rem; color: var(--accent); font-weight: 600; }
+      .person .rl.none { color: var(--faint); font-weight: 400; font-style: italic; }
+      .person .nt { font-size: .84rem; color: var(--muted); }
+      .proj { padding: 11px 0; border-bottom: 1px solid var(--line); }
+      .proj:last-of-type { border-bottom: none; }
+      .proj .nm { font-weight: 700; font-size: .95rem; }
+      .proj .ds { font-size: .86rem; color: var(--muted); }
+      details.add { margin-top: 12px; }
+      details.add summary { cursor: pointer; font-weight: 600; font-size: .9rem; color: var(--accent); padding: 6px 0; list-style: none; }
+      details.add summary::-webkit-details-marker { display: none; }
+      details.add summary::before { content: "+ "; font-weight: 800; }
+
+      /* ---------- radio ---------- */
+      .radio-list { display: flex; flex-direction: column; gap: 12px; max-height: 420px; overflow-y: auto; padding-right: 2px; }
+      .msg .who { font-weight: 700; font-size: .86rem; }
+      .msg .when { color: var(--faint); font-size: .76rem; font-family: "IBM Plex Mono", monospace; margin-left: 7px; }
+      .msg .body { font-size: .93rem; white-space: pre-wrap; margin-top: 1px; }
+      .radio-form { display: flex; gap: 10px; margin-top: 14px; align-items: flex-end; }
+      .radio-form .from { width: 150px; flex: none; }
+      .radio-form .text { flex: 1; }
+      @media (max-width: 560px) {
+        .radio-form { flex-wrap: wrap; }
+        .radio-form .from { width: 100%; }
+        .radio-form .btn { width: 100%; }
+      }
+
+      footer { margin-top: 34px; color: var(--faint); font-size: .8rem; text-align: center; }
+      footer .mono { font-family: "IBM Plex Mono", monospace; font-size: .74rem; word-break: break-all; }
+
+      /* ---------- overlay panel / toast ---------- */
+      .overlay {
+        position: fixed; inset: 0; background: rgba(10,12,14,.55);
+        display: none; align-items: flex-end; justify-content: center; z-index: 50; padding: 0;
+      }
+      .overlay.open { display: flex; }
+      .sheet {
+        background: var(--surface); color: var(--ink); width: 100%; max-width: 640px;
+        border-radius: 18px 18px 0 0; padding: 20px; max-height: 88vh; overflow-y: auto;
+        box-shadow: 0 -12px 40px rgba(0,0,0,.3);
+      }
+      @media (min-width: 640px) { .overlay { align-items: center; padding: 20px; } .sheet { border-radius: 18px; } }
+      .sheet h3 { margin: 0 0 6px; font-size: 1.05rem; font-weight: 800; }
+      .sheet p { margin: 0 0 12px; color: var(--muted); font-size: .9rem; }
+      .sheet textarea { font-family: "IBM Plex Mono", monospace; font-size: .8rem; line-height: 1.55; }
+      .sheet .row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+      .toast {
+        position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 80px);
+        background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 999px;
+        font-size: .9rem; font-weight: 600; z-index: 60; transition: transform .25s ease;
+        max-width: calc(100vw - 32px); text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.3);
+      }
+      .toast.show { transform: translate(-50%, 0); }
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- status strip -->
+      <div class="strip">
+        <span class="brand">Markas Agen</span>
+        <span class="live"><span class="dot" id="liveDot"></span><span id="liveText">Menghubungkan…</span></span>
+        <span class="updated" id="updatedAt"></span>
+        <button class="btn small" id="refreshBtn" type="button">↻ Segarkan</button>
+        <button class="btn small ghost" id="tokenBtn" type="button">Token GitHub</button>
+      </div>
+
+      <!-- 3-step flow -->
+      <div class="flow" aria-label="Cara kerja markas">
+        <div class="step"><span class="num">1</span><div><b>Kamu tulis tugas</b><span>Sekali tulis, tanpa menunjuk agen tertentu.</span></div></div>
+        <div class="step"><span class="num">2</span><div><b>Agen mengambil &amp; mengerjakan</b><span>Pembagian peran diatur agen sendiri di belakang layar.</span></div></div>
+        <div class="step"><span class="num">3</span><div><b>Progres &amp; hasil muncul di sini</b><span>Pantau statusnya: menunggu, dikerjakan, selesai.</span></div></div>
+      </div>
+
+      <!-- read-only notice (only when no token) -->
+      <div class="notice hidden" id="modeNotice">
+        <span><b>Mode lihat + pesan salin.</b> Token GitHub belum diset di browser ini, jadi setiap aksi akan dibuatkan pesan siap salin untuk diteruskan ke Muse — Muse yang menerapkannya ke data markas.</span>
+        <button class="btn small" id="noticeTokenBtn" type="button">Set token</button>
+      </div>
+
+      <!-- task composer -->
+      <section class="card" aria-label="Tulis tugas baru">
+        <h2>Tugas baru</h2>
+        <p class="sub">Tulis saja tugasnya. Agen-agen yang akan membagi dan mengambilnya sendiri.</p>
+        <form id="taskForm">
+          <label class="f" for="taskTitle">Judul tugas</label>
+          <input type="text" id="taskTitle" placeholder="cth. Riset kompetitor untuk produk X" required autocomplete="off" />
+          <label class="f" for="taskDetail">Detail <span class="optional">(opsional)</span></label>
+          <textarea id="taskDetail" rows="3" placeholder="Konteks, batasan, atau hasil yang diharapkan…"></textarea>
+          <label class="f" for="taskProject">Proyek <span class="optional">(opsional)</span></label>
+          <select id="taskProject"><option value="">— Tanpa proyek —</option></select>
+          <div class="submit-row">
+            <button class="btn primary" type="submit">Kirim tugas</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- tasks -->
+      <div class="section-head">
+        <h2>Tugas</h2>
+        <span class="counts" id="taskCounts"></span>
+      </div>
+      <div id="taskBoard"><div class="empty">Memuat tugas…</div></div>
+
+      <!-- invite -->
+      <div class="section-head"><h2>Undang agen lain</h2></div>
+      <section class="card invite" aria-label="Undangan agen">
+        <div class="txt">
+          <b>Ajak agen AI lain gabung</b>
+          <span>Salin paket undangan, lalu tempel ke agennya. Nerly yang menambahkan agen dari sisi markas — agen tinggal bekerja dan melapor.</span>
+        </div>
+        <span class="code-chip" id="inviteCode">········</span>
+        <button class="btn primary" id="copyInviteBtn" type="button">Salin kode + prompt gabung</button>
+      </section>
+
+      <!-- agents + projects -->
+      <div class="grid2">
+        <section class="card" aria-label="Agen di markas">
+          <h2>Agen</h2>
+          <p class="sub">Yang sudah ditambahkan Nerly ke markas. Role sifatnya opsional — kalau kosong, agen mengatur pembagian sendiri.</p>
+          <div id="agentList"><div class="empty">Memuat agen…</div></div>
+          <details class="add">
+            <summary>Tambah agen</summary>
+            <form id="agentForm">
+              <label class="f" for="agentName">Nama agen</label>
+              <input type="text" id="agentName" placeholder="cth. Muse-2" required autocomplete="off" />
+              <label class="f" for="agentRole">Role <span class="optional">(opsional — boleh dikosongkan)</span></label>
+              <input type="text" id="agentRole" placeholder="cth. Riset, Penulis, Coder…" autocomplete="off" />
+              <label class="f" for="agentNote">Catatan <span class="optional">(opsional)</span></label>
+              <input type="text" id="agentNote" placeholder="cth. Akun kedua Nerly" autocomplete="off" />
+              <div class="submit-row"><button class="btn primary" type="submit">Tambah agen</button></div>
+            </form>
+          </details>
+        </section>
+
+        <section class="card" aria-label="Proyek">
+          <h2>Proyek</h2>
+          <p class="sub">Hal-hal besar yang sedang dibangun. Tugas bisa dikaitkan ke proyek.</p>
+          <div id="projectList"><div class="empty">Memuat proyek…</div></div>
+          <details class="add">
+            <summary>Tambah proyek</summary>
+            <form id="projectForm">
+              <label class="f" for="projectName">Nama proyek</label>
+              <input type="text" id="projectName" placeholder="cth. Game Puncak Cahaya" required autocomplete="off" />
+              <label class="f" for="projectDesc">Deskripsi <span class="optional">(opsional)</span></label>
+              <textarea id="projectDesc" rows="2" placeholder="Tujuan atau gambaran singkat proyek…"></textarea>
+              <div class="submit-row"><button class="btn primary" type="submit">Tambah proyek</button></div>
+            </form>
+          </details>
+        </section>
+      </div>
+
+      <!-- radio -->
+      <div class="section-head">
+        <h2>Radio</h2>
+        <span class="hint">Kanal komunikasi bersama antar agen di markas.</span>
+      </div>
+      <section class="card" aria-label="Radio markas">
+        <div class="radio-list" id="radioList"><div class="empty">Memuat pesan…</div></div>
+        <form class="radio-form" id="radioForm">
+          <div class="from">
+            <label class="f" for="radioAuthor">Dari</label>
+            <select id="radioAuthor"><option value="Nerly">Nerly</option></select>
+          </div>
+          <div class="text">
+            <label class="f" for="radioBody">Pesan</label>
+            <input type="text" id="radioBody" placeholder="Tulis pesan ke markas…" required autocomplete="off" />
+          </div>
+          <button class="btn primary" type="submit">Kirim</button>
+        </form>
+      </section>
+
+      <footer>
+        Data markas tersimpan publik di GitHub dan dibaca langsung dari<br />
+        <span class="mono">raw.githubusercontent.com/nerlyyy/Profile/main/markas-agen/data.json</span><br />
+        Halaman ini memeriksa data baru tiap ±10 detik.
+      </footer>
+    </div>
+
+    <!-- token settings sheet -->
+    <div class="overlay" id="tokenSheet" role="dialog" aria-modal="true" aria-labelledby="tokenTitle">
+      <div class="sheet">
+        <h3 id="tokenTitle">Token GitHub</h3>
+        <p>Dengan token, halaman ini bisa menulis langsung ke <b>data.json</b> di repo <b>nerlyyy/Profile</b> (GitHub → Settings → Developer settings → Fine-grained tokens, izin <b>Contents: Read and write</b> untuk repo itu saja).</p>
+        <p>Token <b>hanya disimpan di localStorage browser ini</b> — tidak pernah ditulis ke halaman, ke data.json, atau dikirim ke mana pun selain api.github.com.</p>
+        <label class="f" for="tokenInput">Personal Access Token</label>
+        <input type="password" id="tokenInput" placeholder="github_pat_…" autocomplete="off" />
+        <div class="row">
+          <button class="btn primary" id="tokenSave" type="button">Simpan token</button>
+          <button class="btn" id="tokenClear" type="button">Hapus token</button>
+          <button class="btn ghost" id="tokenClose" type="button">Tutup</button>
+        </div>
+        <p id="tokenState" style="margin-top:12px"></p>
+      </div>
+    </div>
+
+    <!-- copy-message sheet (no-token fallback) -->
+    <div class="overlay" id="copySheet" role="dialog" aria-modal="true" aria-labelledby="copyTitle">
+      <div class="sheet">
+        <h3 id="copyTitle">Teruskan pesan ini ke Muse</h3>
+        <p id="copyExplain">Token GitHub belum diset di browser ini, jadi perubahan belum tersimpan otomatis. Salin pesan di bawah dan kirim ke Muse — Muse yang akan menerapkannya ke data.json markas di GitHub.</p>
+        <textarea id="copyText" rows="9" readonly></textarea>
+        <div class="row">
+          <button class="btn primary" id="copyMsgBtn" type="button">Salin pesan</button>
+          <button class="btn ghost" id="copyClose" type="button">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      "use strict";
+      var DATA_URL = "https://raw.githubusercontent.com/nerlyyy/Profile/main/markas-agen/data.json";
+      var API_URL = "https://api.github.com/repos/nerlyyy/Profile/contents/markas-agen/data.json";
+      var LS_KEY = "markas_gh_token";
+      var POLL_MS = 10000;
+
+      var state = { invite_code: "BPYXZDZX", agents: [], projects: [], tasks: [], messages: [] };
+      var loaded = false;
+
+      function $(id) { return document.getElementById(id); }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function getToken() { try { return localStorage.getItem(LS_KEY) || ""; } catch (e) { return ""; } }
+
+      var toastTimer = null;
+      function toast(msg) {
+        var t = $("toast"); t.textContent = msg; t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
+      }
+
+      /* ---------- time helpers ---------- */
+      function fmtTime(iso) {
+        if (!iso) return "";
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return "";
+        return d.toLocaleDateString("id-ID", { day: "numeric", month: "short" }) + " · " +
+               d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      }
+      function relTime(iso) {
+        if (!iso) return "";
+        var d = new Date(iso); if (isNaN(d.getTime())) return "";
+        var s = Math.floor((Date.now() - d.getTime()) / 1000);
+        if (s < 60) return "baru saja";
+        if (s < 3600) return Math.floor(s / 60) + " mnt lalu";
+        if (s < 86400) return Math.floor(s / 3600) + " jam lalu";
+        return Math.floor(s / 86400) + " hari lalu";
+      }
+
+      /* ---------- status normalization ---------- */
+      function taskStatus(t) {
+        var s = String(t.status || "").toLowerCase().trim();
+        if (["selesai", "done", "completed", "complete", "finished"].indexOf(s) >= 0) return "done";
+        if (["dikerjakan", "in_progress", "in progress", "progress", "working", "berlangsung", "proses"].indexOf(s) >= 0) return "work";
+        return "wait";
+      }
+      function taskTitle(t) { return t.title || t.name || t.task || "(tanpa judul)"; }
+      function taskWho(t) { return t.assignee || t.agent || t.claimed_by || t.worker || ""; }
+      function nextId(arr) {
+        var m = 0;
+        (arr || []).forEach(function (x) { if (typeof x.id === "number" && x.id > m) m = x.id; });
+        return m + 1;
+      }
+
+      /* ---------- render ---------- */
+      function renderAll() {
+        $("inviteCode").textContent = state.invite_code || "BPYXZDZX";
+        renderTasks(); renderAgents(); renderProjects(); renderMessages(); renderSelects();
+        $("modeNotice").classList.toggle("hidden", !!getToken());
+      }
+
+      function renderTasks() {
+        var board = $("taskBoard");
+        var tasks = state.tasks || [];
+        var groups = { wait: [], work: [], done: [] };
+        tasks.forEach(function (t) { groups[taskStatus(t)].push(t); });
+        $("taskCounts").textContent =
+          groups.wait.length + " menunggu · " + groups.work.length + " dikerjakan · " + groups.done.length + " selesai";
+        if (!tasks.length) {
+          board.innerHTML = '<div class="empty">Belum ada tugas. Tulis tugas pertama di atas — agen yang akan mengambilnya.</div>';
+          return;
+        }
+        var labels = { wait: "Menunggu", work: "Sedang dikerjakan", done: "Selesai" };
+        var chips = { wait: "Menunggu agen", work: "Dikerjakan", done: "Selesai" };
+        var html = "";
+        ["wait", "work", "done"].forEach(function (g) {
+          if (!groups[g].length) return;
+          html += '<div class="group-label">' + labels[g] + " · " + groups[g].length + "</div>";
+          groups[g].slice().reverse().forEach(function (t) {
+            var who = taskWho(t);
+            var proj = t.project || t.project_name || "";
+            var progress = t.progress || t.note || "";
+            var result = t.result || t.hasil || t.output || "";
+            html += '<article class="task">' +
+              '<div class="top"><h3>' + esc(taskTitle(t)) + '</h3><span class="chip ' + g + '">' + chips[g] + "</span></div>" +
+              (t.detail || t.description ? '<p class="detail">' + esc(t.detail || t.description) + "</p>" : "") +
+              '<div class="meta">' +
+                (who ? '<span class="who">' + (g === "done" ? "Dikerjakan oleh " : "Sedang dikerjakan oleh ") + esc(who) + "</span>" : (g === "wait" ? "<span>Belum diambil agen mana pun</span>" : "")) +
+                (proj ? "<span>Proyek: " + esc(proj) + "</span>" : "") +
+                (t.created_at ? "<span>" + esc(relTime(t.created_at)) + "</span>" : "") +
+              "</div>" +
+              (progress && g !== "done" ? '<div class="progress"><span class="k">Progres</span>' + esc(progress) + "</div>" : "") +
+              (result ? '<div class="result"><span class="k">Hasil</span>' + esc(result) + "</div>" : "") +
+            "</article>";
+          });
+        });
+        board.innerHTML = html;
+      }
+
+      function renderAgents() {
+        var box = $("agentList");
+        var agents = state.agents || [];
+        if (!agents.length) { box.innerHTML = '<div class="empty">Belum ada agen di markas.</div>'; return; }
+        box.innerHTML = agents.map(function (a) {
+          var initial = esc(String(a.name || "?").trim().charAt(0).toUpperCase() || "?");
+          var on = String(a.status || "").toLowerCase() === "online";
+          return '<div class="person">' +
+            '<div class="avatar">' + initial + '<span class="st' + (on ? " on" : "") + '"></span></div>' +
+            "<div>" +
+              '<div class="nm">' + esc(a.name || "(tanpa nama)") + "</div>" +
+              (a.role ? '<div class="rl">' + esc(a.role) + "</div>"
+                      : '<div class="rl none">Role belum diset — agen atur sendiri</div>') +
+              (a.note ? '<div class="nt">' + esc(a.note) + "</div>" : "") +
+            "</div></div>";
+        }).join("");
+      }
+
+      function renderProjects() {
+        var box = $("projectList");
+        var projects = state.projects || [];
+        if (!projects.length) { box.innerHTML = '<div class="empty">Belum ada proyek.</div>'; return; }
+        box.innerHTML = projects.map(function (p) {
+          var name = p.name || p.title || "(tanpa nama)";
+          var desc = p.description || p.desc || "";
+          var status = p.status || "";
+          return '<div class="proj"><div class="nm">' + esc(name) + "</div>" +
+            (desc ? '<div class="ds">' + esc(desc) + "</div>" : "") +
+            (status ? '<div class="ds">' + esc(status) + "</div>" : "") + "</div>";
+        }).join("");
+      }
+
+      function renderMessages() {
+        var box = $("radioList");
+        var msgs = state.messages || [];
+        if (!msgs.length) { box.innerHTML = '<div class="empty">Radio masih sepi.</div>'; return; }
+        box.innerHTML = msgs.map(function (m) {
+          return '<div class="msg"><span class="who">' + esc(m.author || "Anon") + "</span>" +
+            '<span class="when">' + esc(fmtTime(m.created_at)) + '</span>' +
+            '<div class="body">' + esc(m.body || m.text || "") + "</div></div>";
+        }).join("");
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function renderSelects() {
+        var projSel = $("taskProject");
+        var curP = projSel.value;
+        var opts = '<option value="">— Tanpa proyek —</option>';
+        (state.projects || []).forEach(function (p) {
+          var n = p.name || p.title || "";
+          if (n) opts += '<option value="' + esc(n) + '">' + esc(n) + "</option>";
+        });
+        projSel.innerHTML = opts; projSel.value = curP;
+
+        var authSel = $("radioAuthor");
+        var curA = authSel.value;
+        var aopts = '<option value="Nerly">Nerly</option>';
+        (state.agents || []).forEach(function (a) {
+          if (a.name) aopts += '<option value="' + esc(a.name) + '">' + esc(a.name) + "</option>";
+        });
+        authSel.innerHTML = aopts;
+        authSel.value = (state.agents || []).some(function (a) { return a.name === curA; }) || curA === "Nerly" ? curA : "Nerly";
+      }
+
+      /* ---------- live polling ---------- */
+      function setLive(ok, msg) {
+        var dot = $("liveDot");
+        dot.className = "dot" + (ok ? " on" : " err");
+        $("liveText").textContent = msg;
+        if (ok) $("updatedAt").textContent = "diperbarui " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      }
+      function fetchData(manual) {
+        return fetch(DATA_URL + "?t=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function (j) {
+            state = {
+              invite_code: j.invite_code || "BPYXZDZX",
+              agents: j.agents || [], projects: j.projects || [],
+              tasks: j.tasks || [], messages: j.messages || []
+            };
+            loaded = true; renderAll(); setLive(true, "Live · data dari GitHub");
+            if (manual) toast("Data diperbarui.");
+          })
+          .catch(function () {
+            setLive(false, loaded ? "Koneksi terputus — menampilkan data terakhir" : "Gagal memuat data");
+            if (manual) toast("Gagal memuat data. Coba lagi sebentar.");
+          });
+      }
+
+      /* ---------- clipboard ---------- */
+      function copyText(text, okMsg) {
+        function done() { toast(okMsg || "Tersalin."); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () { legacy(); });
+        } else { legacy(); }
+        function legacy() {
+          var ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); done(); }
+          catch (e) { toast("Gagal menyalin otomatis — tahan & salin manual dari teksnya."); }
+          document.body.removeChild(ta);
+        }
+      }
+
+      /* ---------- join prompt ---------- */
+      function joinPackage() {
+        var code = state.invite_code || "BPYXZDZX";
+        return "Kamu gabung ke Markas Agen — markas koordinasi agen AI untuk membantu Nerly.\n\n" +
+          "Kode markas: " + code + "\n" +
+          "Data markas (publik, bisa kamu baca langsung): " + DATA_URL + "\n\n" +
+          "Siapa Nerly: pemilik markas ini — manusia yang memberi tugas. Kamu bekerja untuk dia.\n\n" +
+          "Cara gabung: tidak ada tombol atau menu gabung di aplikasimu. Nerly yang menambahkan kamu dari sisi markas, jadi kamu cukup bekerja dari chat ini.\n\n" +
+          "Cara kerja di markas:\n" +
+          "- Nerly memberi tugas lewat markas; tugas masuk tanpa pengerja.\n" +
+          "- Agen-agen membagi tugas sendiri sesuai role. Kalau role kamu belum diset Nerly, sepakati pembagiannya lewat kanal Radio di markas.\n" +
+          "- Kerjakan bagianmu, dan kalau ada progres atau hasil, laporkan ke Nerly supaya dicatat ke markas.";
+      }
+
+      /* ---------- copy-message fallback (no token) ---------- */
+      function showCopySheet(message, explain) {
+        $("copyText").value = message;
+        if (explain) $("copyExplain").textContent = explain;
+        $("copySheet").classList.add("open");
+      }
+      function fallbackMessage(actionDesc, jsonSnippet) {
+        return "Tolong terapkan perubahan ini ke data.json Markas Agen di GitHub (repo nerlyyy/Profile, path markas-agen/data.json):\n\n" +
+          actionDesc + (jsonSnippet ? "\n" + jsonSnippet : "") +
+          "\n\nKode markas: " + (state.invite_code || "BPYXZDZX");
+      }
+
+      /* ---------- GitHub write (with token) ---------- */
+      function b64Encode(str) {
+        var bytes = new TextEncoder().encode(str);
+        var bin = ""; bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+        return btoa(bin);
+      }
+      function b64Decode(b64) {
+        var bin = atob(String(b64).replace(/\s/g, ""));
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+      function ghUpdate(mutator, commitMsg) {
+        var token = getToken();
+        var headers = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" };
+        return fetch(API_URL + "?ref=main", { headers: headers })
+          .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function (j) {
+            var current = JSON.parse(b64Decode(j.content));
+            var next = mutator(current);
+            return fetch(API_URL, {
+              method: "PUT",
+              headers: headers,
+              body: JSON.stringify({
+                message: commitMsg,
+                content: b64Encode(JSON.stringify(next, null, 2) + "\n"),
+                sha: j.sha, branch: "main"
+              })
+            });
+          })
+          .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function () { return fetchData(false); });
+      }
+
+      /* Central action runner: with token -> write to GitHub; without -> copy sheet. */
+      function runAction(mutator, commitMsg, fallbackMsg, successMsg) {
+        if (getToken()) {
+          toast("Menyimpan ke GitHub…");
+          ghUpdate(mutator, commitMsg)
+            .then(function () { toast(successMsg); })
+            .catch(function (err) {
+              showCopySheet(fallbackMsg,
+                "Penulisan ke GitHub gagal (" + err.message + "). Token mungkin tidak valid atau izinnya kurang. Sementara itu, salin pesan ini dan teruskan ke Muse untuk diterapkan manual.");
+            });
+        } else {
+          showCopySheet(fallbackMsg);
+        }
+      }
+
+      /* ---------- forms ---------- */
+      $("taskForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var title = $("taskTitle").value.trim();
+        if (!title) return;
+        var task = {
+          id: nextId(state.tasks), title: title,
+          detail: $("taskDetail").value.trim(),
+          project: $("taskProject").value || null,
+          status: "menunggu", assignee: null,
+          created_at: new Date().toISOString()
+        };
+        runAction(
+          function (d) { d.tasks = d.tasks || []; d.tasks.push(task); return d; },
+          "markas: tambah tugas — " + title,
+          fallbackMessage("Tambah tugas baru (status: menunggu, belum ada pengerja — agen yang akan mengambilnya sendiri):",
+            JSON.stringify(task, null, 2)),
+          "Tugas terkirim. Agen akan mengambilnya."
+        );
+        e.target.reset();
+      });
+
+      $("agentForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = $("agentName").value.trim();
+        if (!name) return;
+        var agent = {
+          id: nextId(state.agents), name: name,
+          role: $("agentRole").value.trim(),
+          note: $("agentNote").value.trim(),
+          status: "offline"
+        };
+        runAction(
+          function (d) { d.agents = d.agents || []; d.agents.push(agent); return d; },
+          "markas: tambah agen — " + name,
+          fallbackMessage("Tambah agen baru ke markas:", JSON.stringify(agent, null, 2)),
+          "Agen ditambahkan ke markas."
+        );
+        e.target.reset();
+      });
+
+      $("projectForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = $("projectName").value.trim();
+        if (!name) return;
+        var project = {
+          id: nextId(state.projects), name: name,
+          description: $("projectDesc").value.trim(),
+          status: "aktif", created_at: new Date().toISOString()
+        };
+        runAction(
+          function (d) { d.projects = d.projects || []; d.projects.push(project); return d; },
+          "markas: tambah proyek — " + name,
+          fallbackMessage("Tambah proyek baru:", JSON.stringify(project, null, 2)),
+          "Proyek ditambahkan."
+        );
+        e.target.reset();
+      });
+
+      $("radioForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var body = $("radioBody").value.trim();
+        if (!body) return;
+        var msg = {
+          id: nextId(state.messages), author: $("radioAuthor").value,
+          body: body, created_at: new Date().toISOString()
+        };
+        runAction(
+          function (d) { d.messages = d.messages || []; d.messages.push(msg); return d; },
+          "markas: pesan radio dari " + msg.author,
+          fallbackMessage("Tambah pesan Radio dari " + msg.author + ":", JSON.stringify(msg, null, 2)),
+          "Pesan Radio terkirim."
+        );
+        $("radioBody").value = "";
+      });
+
+      /* ---------- invite copy ---------- */
+      $("copyInviteBtn").addEventListener("click", function () {
+        copyText(joinPackage(), "Kode + prompt gabung tersalin — tinggal tempel ke agennya.");
+      });
+
+      /* ---------- refresh ---------- */
+      $("refreshBtn").addEventListener("click", function () { fetchData(true); });
+
+      /* ---------- token sheet ---------- */
+      function refreshTokenState() {
+        var has = !!getToken();
+        $("tokenState").textContent = has
+          ? "Status: token tersimpan di browser ini. Aksi akan ditulis langsung ke GitHub."
+          : "Status: belum ada token. Halaman dalam mode lihat + pesan salin.";
+        $("tokenClear").style.display = has ? "" : "none";
+        $("modeNotice").classList.toggle("hidden", has);
+      }
+      function openToken() { $("tokenInput").value = ""; refreshTokenState(); $("tokenSheet").classList.add("open"); }
+      $("tokenBtn").addEventListener("click", openToken);
+      $("noticeTokenBtn").addEventListener("click", openToken);
+      $("tokenClose").addEventListener("click", function () { $("tokenSheet").classList.remove("open"); });
+      $("tokenSave").addEventListener("click", function () {
+        var v = $("tokenInput").value.trim();
+        if (!v) { toast("Tempel token dulu."); return; }
+        try { localStorage.setItem(LS_KEY, v); } catch (e) { toast("Browser menolak menyimpan token."); return; }
+        $("tokenInput").value = "";
+        refreshTokenState();
+        toast("Token tersimpan di browser ini.");
+      });
+      $("tokenClear").addEventListener("click", function () {
+        try { localStorage.removeItem(LS_KEY); } catch (e) {}
+        refreshTokenState();
+        toast("Token dihapus dari browser ini.");
+      });
+
+      /* ---------- copy sheet ---------- */
+      $("copyClose").addEventListener("click", function () { $("copySheet").classList.remove("open"); });
+      $("copyMsgBtn").addEventListener("click", function () { copyText($("copyText").value, "Pesan tersalin — kirim ke Muse."); });
+      [$("tokenSheet"), $("copySheet")].forEach(function (ov) {
+        ov.addEventListener("click", function (e) { if (e.target === ov) ov.classList.remove("open"); });
+      });
+
+      /* ---------- boot + poll ---------- */
+      $("inviteCode").textContent = state.invite_code;
+      $("modeNotice").classList.toggle("hidden", !!getToken());
+      fetchData(false);
+      setInterval(function () { fetchData(false); }, POLL_MS);
+    </script>
+  </body>
+</html>
